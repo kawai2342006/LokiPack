@@ -368,6 +368,51 @@ select option { background: #1a2d21; color: var(--text); }
 .pack-result strong { display: block; font: 800 1.36rem/1.16 var(--display); color: var(--gold); overflow-wrap: anywhere; }
 .batch-result { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 12px; flex-wrap: wrap; color: var(--muted-bright); font-size: .82rem; margin-block: 8px 1px; }
 .batch-result strong { color: var(--gold); font-size: .91rem; }
+.batch-settlement {
+  --settlement-profit: #91d39d;
+  --settlement-loss: #e68b68;
+  --settlement-even: #dfb45b;
+  --settlement-missing: #b3baaa;
+  margin-top: 13px;
+}
+.settlement-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 11px; }
+.settlement-head h3 { font-size: clamp(1.22rem, 2.5vw, 1.55rem); }
+.settlement-head p, .settlement-list-head span, .settlement-chart figcaption span { font-size: .82rem; color: var(--muted-bright); }
+.settlement-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.settlement-metrics > div { min-height: 58px; }
+.settlement-metrics > div:last-child { border-color: var(--frame); }
+.settlement-chart {
+  background: repeating-linear-gradient(0deg, #e9ce8810 0 1px, transparent 1px 5px), linear-gradient(135deg, #352b1a, #1a281b 66%);
+  border: 1px solid #796341;
+  border-radius: 6px;
+  margin: 11px 0 14px;
+  padding: 10px 14px 13px;
+}
+.settlement-chart figcaption { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; margin-bottom: 11px; }
+.settlement-chart-body { display: grid; grid-template-columns: clamp(108px, 24%, 156px) minmax(0, 1fr); align-items: center; gap: clamp(12px, 4vw, 32px); }
+.settlement-pie {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #f0d99c9c;
+  outline: 1px solid #bd94576e;
+  outline-offset: 4px;
+  box-shadow: 0 4px 23px #0008;
+}
+.settlement-legend { display: grid; gap: 5px; list-style: none; margin: 0; padding: 0; }
+.settlement-legend li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto minmax(51px, auto); align-items: center; gap: 8px; padding: 5px 8px; background: #121b14ba; border: 1px solid #6956388f; border-radius: 4px; }
+.settlement-legend li[data-result="profit"] { --segment: var(--settlement-profit); }
+.settlement-legend li[data-result="loss"] { --segment: var(--settlement-loss); }
+.settlement-legend li[data-result="even"] { --segment: var(--settlement-even); }
+.settlement-legend li[data-result="missing"] { --segment: var(--settlement-missing); }
+.settlement-legend i { height: 9px; border-radius: 2px; background: var(--segment); }
+.settlement-legend b { color: var(--segment); }
+.settlement-legend span { font-size: .8rem; color: var(--muted-bright); white-space: nowrap; }
+.settlement-legend strong { font: 800 1.06rem/1.1 var(--display); text-align: right; }
+.settlement-list-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; margin-bottom: 6px; }
+.settlement-list-head h4 { margin: 0; font-size: 1rem; }
+.settlement-empty { border: 1px dashed #756344; border-radius: 5px; color: var(--muted-bright); padding: 10px; font-size: .87rem; }
+.batch-settlement .pagination { margin-top: 10px; }
 .reveal-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 .reveal-controls .primary { margin-left: auto; }
 .confetti { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
@@ -535,6 +580,12 @@ select option { background: #1a2d21; color: var(--text); }
   .pack-result > div { padding: 5px 6px; }
   .pack-result > div > span { font-size: .65rem; }
   .pack-result strong { font-size: 1.12rem; }
+  .settlement-actions .primary, .settlement-actions .secondary { padding: 6px 9px; font-size: .78rem; min-height: 37px; }
+  .settlement-chart { padding-inline: 9px; }
+  .settlement-chart-body { grid-template-columns: clamp(79px, 27%, 108px) minmax(0, 1fr); gap: 10px; }
+  .settlement-legend li { grid-template-columns: 8px minmax(0, 1fr) auto minmax(32px, auto); padding: 4px; gap: 4px; }
+  .settlement-legend b, .settlement-legend span { font-size: .73rem; }
+  .settlement-legend strong { font-size: .94rem; }
   .reveal-controls .primary, .reveal-controls .secondary { padding-inline: 7px; font-size: .76rem; }
   .reveal-controls .icon { width: 14px; height: 14px; }
   .card-dialog { padding: 12px; }
@@ -1470,39 +1521,72 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
   </div>
   <div id="reveal-screen" hidden>
-    <div class="tray-head">
-      <div><b id="tray-count">第 1 包</b><span id="tray-progress" aria-live="polite">已翻 0／6 張</span></div>
-      <div id="tray-pager" class="tray-pager" hidden>
-        <button class="icon-btn compact" type="button" data-tray-page="-1" aria-label="上一包"><span data-icon="previous"></span></button>
-        <label><span class="sr-only">選擇卡包</span><select id="tray-select"></select><span data-icon="chevron"></span></label>
-        <button class="icon-btn compact" type="button" data-tray-page="1" aria-label="下一包"><span data-icon="next"></span></button>
-      </div>
-    </div>
-    <div class="pack-progress" id="pack-progress" aria-hidden="true"></div>
-    <div class="stack-view" id="stack-view">
-      <div class="deck-stage" id="deck-stage" data-effect="plain">
-        <div class="deck-dial" aria-hidden="true"></div>
-        <div class="stack-pile" id="stack-pile">
-          <span class="deck-layer depth-far" aria-hidden="true"></span>
-          <span class="deck-layer depth-near" aria-hidden="true"></span>
-          <button type="button" class="stack-card" id="stack-card" aria-label="揭開第一張卡"></button>
+    <div id="pack-view">
+      <div class="tray-head">
+        <div><b id="tray-count">第 1 包</b><span id="tray-progress" aria-live="polite">已翻 0／6 張</span></div>
+        <div id="tray-pager" class="tray-pager" hidden>
+          <button class="icon-btn compact" type="button" data-tray-page="-1" aria-label="上一包"><span data-icon="previous"></span></button>
+          <label><span class="sr-only">選擇卡包</span><select id="tray-select"></select><span data-icon="chevron"></span></label>
+          <button class="icon-btn compact" type="button" data-tray-page="1" aria-label="下一包"><span data-icon="next"></span></button>
         </div>
       </div>
-      <div class="stack-readout">
-        <div class="stack-details" id="stack-details" aria-live="polite" aria-atomic="true"></div>
-        <button type="button" class="secondary" id="tilt-card" hidden>開啟傾斜感應</button>
+      <div class="pack-progress" id="pack-progress" aria-hidden="true"></div>
+      <div class="stack-view" id="stack-view">
+        <div class="deck-stage" id="deck-stage" data-effect="plain">
+          <div class="deck-dial" aria-hidden="true"></div>
+          <div class="stack-pile" id="stack-pile">
+            <span class="deck-layer depth-far" aria-hidden="true"></span>
+            <span class="deck-layer depth-near" aria-hidden="true"></span>
+            <button type="button" class="stack-card" id="stack-card" aria-label="揭開第一張卡"></button>
+          </div>
+        </div>
+        <div class="stack-readout">
+          <div class="stack-details" id="stack-details" aria-live="polite" aria-atomic="true"></div>
+          <button type="button" class="secondary" id="tilt-card" hidden>開啟傾斜感應</button>
+        </div>
+      </div>
+      <section class="pack-summary" id="pack-summary" aria-labelledby="summary-title" hidden>
+        <h3 id="summary-title" tabindex="-1">本包結算</h3>
+        <ol class="summary-list" id="summary-list"></ol>
+      </section>
+      <div class="pack-result" id="pack-result"></div>
+      <div class="batch-result" id="batch-result" hidden></div>
+      <div class="reveal-controls">
+        <button type="button" class="secondary" id="reveal-batch" hidden>跳到本批結算</button>
+        <button type="button" class="primary" id="reveal-next"><span data-icon="flip"></span><span>揭開第一張</span></button>
       </div>
     </div>
-    <section class="pack-summary" id="pack-summary" aria-labelledby="summary-title" hidden>
-      <h3 id="summary-title" tabindex="-1">本包結算</h3>
-      <ol class="summary-list" id="summary-list"></ol>
+    <section class="batch-settlement" id="batch-settlement" aria-labelledby="batch-settlement-title" hidden>
+      <header class="settlement-head">
+        <div>
+          <h3 id="batch-settlement-title" tabindex="-1">本批結算</h3>
+          <p id="settlement-count"></p>
+        </div>
+        <div class="settlement-actions">
+          <button type="button" class="secondary" id="settlement-packs"><span data-icon="layers"></span>逐包睇卡</button>
+          <button type="button" class="primary" id="settlement-done">完成</button>
+        </div>
+      </header>
+      <div class="pack-result settlement-metrics" id="settlement-metrics"></div>
+      <figure class="settlement-chart">
+        <figcaption><strong>單卡賺蝕比例</strong><span>按張數計</span></figcaption>
+        <div class="settlement-chart-body">
+          <div class="settlement-pie" id="settlement-pie" aria-hidden="true"></div>
+          <ul class="settlement-legend" id="settlement-legend"></ul>
+        </div>
+      </figure>
+      <div class="settlement-list-head">
+        <h4 id="winners-title" tabindex="-1">賺錢卡</h4>
+        <span id="winners-count"></span>
+      </div>
+      <p class="settlement-empty" id="winners-empty" hidden>呢批冇卡賺錢。</p>
+      <ol class="summary-list" id="winners-list"></ol>
+      <div class="pagination" id="winners-pagination" hidden>
+        <button type="button" class="secondary" data-winners-page="-1">上一頁</button>
+        <span id="winners-page-label"></span>
+        <button type="button" class="secondary" data-winners-page="1">下一頁</button>
+      </div>
     </section>
-    <div class="pack-result" id="pack-result"></div>
-    <div class="batch-result" id="batch-result" hidden></div>
-    <div class="reveal-controls">
-      <button type="button" class="secondary" id="reveal-batch" hidden>跳到本批結算</button>
-      <button type="button" class="primary" id="reveal-next"><span data-icon="flip"></span><span>揭開第一張</span></button>
-    </div>
   </div>
   <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
 </dialog>
@@ -1721,6 +1805,7 @@ const STORAGE_KEY = "pack-lab.eb05.hktcg.v1";
 const HISTORY_LIMIT = 60;
 const CATALOG_PAGE_SIZE = 20;
 const HISTORY_PAGE_SIZE = 14;
+const WINNERS_PAGE_SIZE = 12;
 const ALL_REVEALED = (1 << CARD_COUNT) - 1;
 const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)");
 const MARKET = EMBEDDED.market;
@@ -2321,7 +2406,12 @@ function showReveal(run) {
   }
   renderOpening();
   if (!openDialog.open) openDialog.showModal();
-  $("reveal-next").focus({ preventScroll: true });
+  openDialog.scrollTop = 0;
+  $(run.batchView ? "batch-settlement-title" : "reveal-next").focus({ preventScroll: true });
+}
+
+function supportsBatchSettlement(batch) {
+  return batch.mode === BOX_SIZE || batch.mode === BOX_SIZE * CASE_SIZE;
 }
 
 function batchSummary(run) {
@@ -2341,19 +2431,91 @@ function netDescription(value) {
   return (value > 0 ? "賺 " : "蝕 ") + money(Math.abs(value));
 }
 
+function summaryCard({ id, slot, value, net, packIndex }) {
+  const card = CARD_BY_ID.get(id);
+  const packAttribute = packIndex === undefined ? "" : ` data-pack-index="${packIndex}"`;
+  const position = packIndex === undefined ? `${slot + 1}／${CARD_COUNT}` : `第 ${packIndex + 1} 包 · 第 ${slot + 1} 張`;
+  return `<li><button type="button" class="summary-card" data-open-card="${id}" data-card-slot="${slot}"${packAttribute}>
+    <img data-art="${id}" alt="" width="38" height="53">
+    <span><b>${escapeText(card.name)}</b><small class="summary-id">${position} · ${card.code} · ${escapeText(card.variant)}</small></span>
+    <span class="summary-value"><strong>${money(value)}</strong><span class="card-net ${tone(net)}">${netDescription(net)}</span></span>
+    </button></li>`;
+}
+
 function renderCardsSummary(pack, packCost) {
   const list = $("summary-list");
   list.innerHTML = pack.map((id, slot) => {
-    const card = CARD_BY_ID.get(id);
     const value = currentEstimate(id);
     const net = value === null ? null : value - shareOfCost(packCost, CARD_COUNT, slot);
-    return `<li><button type="button" class="summary-card" data-open-card="${id}" data-card-slot="${slot}">
-      <img data-art="${id}" alt="" width="38" height="53">
-      <span><b>${escapeText(card.name)}</b><small class="summary-id">${slot + 1}／${CARD_COUNT} · ${card.code} · ${escapeText(card.variant)}</small></span>
-      <span class="summary-value"><strong>${money(value)}</strong><span class="card-net ${tone(net)}">${netDescription(net)}</span></span>
-      </button></li>`;
+    return summaryCard({ id, slot, value, net });
   }).join("");
   hydrateArt(list);
+}
+
+function settleBatch(batch) {
+  const valuation = emptyValuation();
+  const winners = [];
+  let loss = 0;
+  let even = 0;
+  batch.packs.forEach((pack, packIndex) => {
+    const packCost = shareOfCost(batch.cost, batch.packs.length, packIndex);
+    pack.forEach((id, slot) => {
+      const value = currentEstimate(id);
+      addEstimate(valuation, value);
+      if (value === null) return;
+      const net = value - shareOfCost(packCost, CARD_COUNT, slot);
+      if (net > 0) winners.push({ id, slot, value, net, packIndex });
+      else if (net < 0) loss++;
+      else even++;
+    });
+  });
+  winners.sort((a, b) => b.net - a.net || a.packIndex - b.packIndex || a.slot - b.slot);
+  return { valuation, winners, loss, even };
+}
+
+function renderSettlementChart(segments, count) {
+  let start = 0;
+  const stops = [];
+  const active = segments.filter(([, , quantity]) => quantity > 0);
+  for (const [key, , quantity] of active) {
+    const end = start + quantity;
+    stops.push(`var(--settlement-${key}) ${start / count}turn ${end / count}turn`);
+    start = end;
+  }
+  $("settlement-pie").style.background = active.length === 1 ? `var(--settlement-${active[0][0]})`
+    : active.length ? `conic-gradient(${stops.join(", ")})` : "";
+  $("settlement-legend").innerHTML = segments.map(([key, label, quantity]) =>
+    `<li data-result="${key}"><i aria-hidden="true"></i><b>${label}</b><span>${number.format(quantity)} 張</span><strong>${percent(quantity / count)}</strong></li>`
+  ).join("");
+}
+
+function renderBatchSettlement() {
+  const { batch, history } = openRun;
+  const { valuation, winners, loss, even } = settleBatch(batch);
+  const count = valuation.priced + valuation.missing;
+  const net = profitSummary(valuation, batch.cost);
+  $("settlement-count").textContent = `${MODES[batch.mode]} · ${number.format(batch.packs.length)} 包 · ${number.format(count)} 張`;
+  $("settlement-done").textContent = history ? "返回紀錄" : "完成";
+  $("settlement-metrics").innerHTML = metric("本批成本", money(batch.cost))
+    + metric(valuation.missing ? "已知估值下限" : "總估值", valuationText(valuation))
+    + metric("淨盈虧", net.text, tone(net.colorValue));
+
+  const segments = [["profit", "賺", winners.length], ["loss", "蝕", loss]];
+  if (even) segments.push(["even", "打和", even]);
+  if (valuation.missing) segments.push(["missing", "待估", valuation.missing]);
+  renderSettlementChart(segments, count);
+
+  const pages = Math.max(1, Math.ceil(winners.length / WINNERS_PAGE_SIZE));
+  const page = Math.max(0, Math.min(openRun.winnersPage ?? 0, pages - 1));
+  openRun.winnersPage = page;
+  const start = page * WINNERS_PAGE_SIZE;
+  $("winners-count").textContent = `${number.format(winners.length)} 張 · 按單張賺額排序`;
+  $("winners-empty").hidden = winners.length > 0;
+  const list = $("winners-list");
+  list.start = start + 1;
+  list.innerHTML = winners.slice(start, start + WINNERS_PAGE_SIZE).map(summaryCard).join("");
+  hydrateArt(list);
+  drawPagination("winners", pages, page);
 }
 
 function renderStack(pack, mask, revealed, packCost, animate) {
@@ -2398,6 +2560,17 @@ function renderStack(pack, mask, revealed, packCost, animate) {
 function renderOpening(animate = false) {
   if (!openRun) return;
   const { batch, masks, index, history, summary, slot } = openRun;
+  const supportsSettlement = supportsBatchSettlement(batch);
+  const settling = supportsSettlement && !!openRun.batchView;
+  $("pack-view").hidden = settling;
+  $("batch-settlement").hidden = !settling;
+  const allPacksRevealed = masks.every(item => item === ALL_REVEALED);
+  $("close-opening").title = history || (summary && allPacksRevealed) ? "關閉" : "暫停開包";
+  $("close-opening").setAttribute("aria-label", $("close-opening").title);
+  if (settling) {
+    renderBatchSettlement();
+    return;
+  }
   const pack = batch.packs[index];
   const mask = masks[index];
   const packCost = shareOfCost(batch.cost, batch.packs.length, index);
@@ -2405,7 +2578,6 @@ function renderOpening(animate = false) {
   const revealed = faceUp.length;
   const estimate = summarizePrices(faceUp);
   const complete = mask === ALL_REVEALED;
-  const allPacksRevealed = masks.every(item => item === ALL_REVEALED);
 
   $("stack-view").hidden = summary;
   $("pack-summary").hidden = !summary;
@@ -2433,16 +2605,22 @@ function renderOpening(animate = false) {
       + (allPacksRevealed ? `<span>本批盈虧 <strong class="${tone(batchProfit.colorValue)}">${batchProfit.text}</strong></span>` : `<span>已翻 ${tally}／${number.format(batch.packs.length * CARD_COUNT)} 張</span>`);
   }
 
-  $("reveal-batch").hidden = history || batch.packs.length === 1 || allPacksRevealed;
+  const readyToSettle = supportsSettlement && allPacksRevealed;
   let nextLabel;
   if (!summary) {
     nextLabel = complete ? "睇本包結算" : slot < 0 && revealed === 0 ? "揭開第一張" : "揭下一張";
+    if (readyToSettle) {
+      nextLabel = "睇本批結算";
+      stackCard.setAttribute("aria-label", nextLabel);
+    }
   } else {
-    nextLabel = index + 1 < batch.packs.length ? "下一包" : history ? "返回紀錄" : allPacksRevealed ? "完成" : "下一個未開卡包";
+    nextLabel = index + 1 < batch.packs.length ? "下一包" : readyToSettle ? "睇本批結算"
+      : history ? "返回紀錄" : allPacksRevealed ? "完成" : "下一個未開卡包";
   }
   $("reveal-next").lastElementChild.textContent = nextLabel;
-  $("close-opening").title = history || (summary && allPacksRevealed) ? "關閉" : "暫停開包";
-  $("close-opening").setAttribute("aria-label", $("close-opening").title);
+  const jump = $("reveal-batch");
+  jump.hidden = supportsSettlement ? nextLabel === "睇本批結算" : history || batch.packs.length === 1 || allPacksRevealed;
+  jump.textContent = readyToSettle ? "睇本批結算" : "跳到本批結算";
 }
 
 function isGrandPrize(card) {
@@ -2466,17 +2644,23 @@ rareScene.addEventListener("close", () => {
   if (openRun) openRun.transitioning = false;
 });
 
+function finishOpeningSummary() {
+  openRun.summary = true;
+  openRun.slot = -1;
+  openRun.batchView = supportsBatchSettlement(openRun.batch) && openRun.masks.every(mask => mask === ALL_REVEALED);
+  renderOpening();
+  saveOpening();
+  if (openRun.batchView) openDialog.scrollTop = 0;
+  $(openRun.batchView ? "batch-settlement-title" : "summary-title").focus({ preventScroll: true });
+}
+
 function advanceStack() {
   const run = openRun;
   if (!run || run.summary || run.transitioning || !openDialog.open) return;
   const index = run.index;
   const next = firstHidden(run.masks[index]);
   if (next < 0) {
-    run.summary = true;
-    run.slot = -1;
-    renderOpening();
-    saveOpening();
-    $("summary-title").focus({ preventScroll: true });
+    finishOpeningSummary();
     return;
   }
   function showCard() {
@@ -2504,13 +2688,9 @@ function advanceStack() {
 }
 
 function revealBatch() {
-  if (!openRun || openRun.history || openRun.transitioning) return;
+  if (!openRun || openRun.transitioning || (openRun.history && !supportsBatchSettlement(openRun.batch))) return;
   openRun.masks.fill(ALL_REVEALED);
-  openRun.summary = true;
-  openRun.slot = -1;
-  renderOpening();
-  saveOpening();
-  $("summary-title").focus({ preventScroll: true });
+  finishOpeningSummary();
 }
 
 function moveTray(proposedIndex) {
@@ -2527,7 +2707,7 @@ function moveTray(proposedIndex) {
 }
 
 function nextReveal() {
-  if (!openRun || openRun.transitioning) return;
+  if (!openRun || openRun.transitioning || openRun.batchView) return;
   if (!openRun.summary) {
     advanceStack();
     return;
@@ -2539,6 +2719,7 @@ function nextReveal() {
   }
   const earlier = masks.findIndex(mask => mask !== ALL_REVEALED);
   if (earlier !== -1) moveTray(earlier);
+  else if (supportsBatchSettlement(batch)) finishOpeningSummary();
   else openDialog.close();
 }
 
@@ -2674,18 +2855,25 @@ openDialog.addEventListener("close", () => {
 const cardDialog = $("card-dialog");
 const KIND = { CHARACTER: "角色", LEADER: "領航", EVENT: "事件", STAGE: "舞台", DON: "DON!!" };
 
-function showDetail(id, slot) {
-  const fromTray = Number.isInteger(slot) && openRun;
+function showDetail(id, slot, packIndex = openRun?.index) {
+  const fromTray = openRun?.batch.packs[packIndex]?.[slot] === id;
   let cost = null;
   if (fromTray) {
-    const { batch, index } = openRun;
-    const packCost = shareOfCost(batch.cost, batch.packs.length, index);
+    const { batch } = openRun;
+    const packCost = shareOfCost(batch.cost, batch.packs.length, packIndex);
     cost = shareOfCost(packCost, CARD_COUNT, slot);
   }
-  detailContext = { id, cost };
+  detailContext = { id, cost, slot, packIndex };
   drawDetail();
   cardDialog.showModal();
 }
+
+cardDialog.addEventListener("close", () => {
+  if (!openDialog.open || !openRun?.batchView) return;
+  const { packIndex, slot } = detailContext;
+  const card = $("winners-list").querySelector(`[data-pack-index="${packIndex}"][data-card-slot="${slot}"]`);
+  (card ?? $("winners-title")).focus({ preventScroll: !!card });
+});
 
 function drawDetail() {
   const { id, cost } = detailContext;
@@ -2927,10 +3115,16 @@ document.addEventListener("click", event => {
   if (key.view) navigate(key.view);
   if (key.close !== undefined) button.closest("dialog").close();
   if (key.mode) { mode = +key.mode; showMode(); }
-  if (key.openCard) showDetail(key.openCard, key.cardSlot === undefined ? undefined : +key.cardSlot);
+  if (key.openCard) showDetail(key.openCard, key.cardSlot === undefined ? undefined : +key.cardSlot,
+    key.packIndex === undefined ? undefined : +key.packIndex);
   if (key.trayPage && openRun) moveTray(openRun.index + +key.trayPage);
   if (key.catalogPage) { catalogPage += +key.catalogPage; drawCatalog(true); }
   if (key.historyPage) { historyPage += +key.historyPage; drawHistory(); }
+  if (key.winnersPage && openRun?.batchView) {
+    openRun.winnersPage += +key.winnersPage;
+    renderBatchSettlement();
+    $("winners-title").focus();
+  }
   if (key.filter) {
     catalogFilter = key.filter;
     catalogPage = 0;
@@ -2939,7 +3133,8 @@ document.addEventListener("click", event => {
   }
   if (key.showBatch) {
     const batch = state.history.find(item => item.id === +key.showBatch);
-    if (batch) showReveal({ batch, masks: Array(batch.packs.length).fill(ALL_REVEALED), index: 0, slot: -1, summary: true, history: true });
+    if (batch) showReveal({ batch, masks: Array(batch.packs.length).fill(ALL_REVEALED), index: 0, slot: -1,
+      summary: true, history: true, batchView: supportsBatchSettlement(batch) });
   }
   if (key.action === "cost") setCosts();
   if (key.action === "reset") clearHistory();
@@ -2958,6 +3153,14 @@ $("close-opening").addEventListener("click", () => openDialog.close());
 $("rip-button").addEventListener("click", () => tear());
 $("reveal-next").addEventListener("click", nextReveal);
 $("reveal-batch").addEventListener("click", revealBatch);
+$("settlement-packs").addEventListener("click", () => {
+  if (!openRun?.batchView) return;
+  openRun.batchView = false;
+  renderOpening();
+  openDialog.scrollTop = 0;
+  $("summary-title").focus({ preventScroll: true });
+});
+$("settlement-done").addEventListener("click", () => openDialog.close());
 $("tray-select").addEventListener("change", event => moveTray(Number(event.target.value)));
 $("catalog-search").addEventListener("input", () => { catalogPage = 0; drawCatalog(); });
 $("catalog-sort").addEventListener("change", () => { catalogPage = 0; drawCatalog(); });
